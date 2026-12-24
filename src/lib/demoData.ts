@@ -20,7 +20,7 @@ export const SOURCE_TYPE_LABELS: Record<WasteEntry["sourceType"], string> = {
   hostel: "Hostel",
 };
 
-export const PILOT_AREA_TARGET_KG = 5000;
+export const PILOT_AREA_TARGET_KG = 10000;
 
 export const DEMO_WASTE_ENTRIES: WasteEntry[] = [
   {
