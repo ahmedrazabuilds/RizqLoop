@@ -14,6 +14,7 @@ import {
   Lightbulb,
   Menu,
   PlusCircle,
+  TrendingUp,
   Wheat,
   X,
   Zap,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: "/cooking-gas", label: "Cooking Gas", icon: Flame },
   { href: "/fertilizer", label: "Fertilizer", icon: Leaf },
   { href: "/where-my-waste-went", label: "Where My Waste Went", icon: GitBranch },
+  { href: "/impact", label: "Impact", icon: TrendingUp },
   { href: "/sources", label: "Sources", icon: Building2 },
   { href: "/bijli-buddy", label: "Bijli Buddy", icon: Lightbulb },
 ];
@@ -35,27 +37,28 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#14532d] via-[#15803d] to-[#166534] text-white">
-      {/* Brand Header */}
-      <div className="border-b border-white/15 px-4 py-4">
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="block rounded-2xl bg-white p-2.5 shadow-md transition-transform hover:scale-[1.02]"
-        >
-          <Image
-            src="/logo.png"
-            alt="RizqLoop — Turn Waste into Wealth"
-            width={1536}
-            height={1024}
-            priority
-            className="mx-auto h-auto w-36 object-contain"
-          />
-        </Link>
-      </div>
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#15a249] via-[#15803d] to-[#14532d] text-white">
+      {/* Full-Width Seamless Brand Header */}
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="block w-full shrink-0 bg-[#14532d]"
+      >
+        <Image
+          src="/logo-green.png"
+          alt="RizqLoop — Turn Waste into Wealth"
+          width={1536}
+          height={1024}
+          priority
+          className="block h-auto w-full object-contain"
+        />
+      </Link>
 
       {/* Navigation Links */}
-      <nav aria-label="Sidebar Navigation" className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
+      <nav
+        aria-label="Sidebar Navigation"
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-3"
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -70,15 +73,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               onClick={onNavigate}
               className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-white text-[#14532d] shadow-md font-semibold"
-                  : "text-emerald-50/90 hover:translate-x-1 hover:bg-white/12 hover:text-white"
+                  ? "bg-white font-semibold text-[#14532d] shadow-md"
+                  : "text-emerald-50/95 hover:translate-x-1 hover:bg-white/12 hover:text-white"
               }`}
             >
               <Icon
                 className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 ${
                   isActive
                     ? "text-[#15803d]"
-                    : "text-emerald-200 group-hover:scale-110 group-hover:text-white"
+                    : "text-emerald-100 group-hover:scale-110 group-hover:text-white"
                 }`}
               />
               <span className="truncate">{item.label}</span>
@@ -106,18 +109,15 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-gradient-to-r from-[#14532d] to-[#16a34a] px-4 py-2.5 text-white shadow-md lg:hidden">
-        <Link
-          href="/"
-          className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-xs"
-        >
+      <div className="sticky top-0 z-30 flex items-center justify-between bg-gradient-to-r from-[#14532d] via-[#15803d] to-[#15a249] px-4 py-2 text-white shadow-md lg:hidden">
+        <Link href="/" className="inline-flex items-center">
           <Image
-            src="/logo.png"
+            src="/logo-green.png"
             alt="RizqLoop"
             width={1536}
             height={1024}
             priority
-            className="h-8 w-auto object-contain"
+            className="h-11 w-auto object-contain"
           />
         </Link>
 
@@ -158,7 +158,7 @@ export default function Sidebar() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="absolute right-3 top-4 z-10 rounded-lg bg-white/15 p-1.5 text-white hover:bg-white/25"
+                className="absolute right-3 top-3 z-10 rounded-lg bg-black/25 p-1.5 text-white hover:bg-black/40"
               >
                 <X className="h-5 w-5" />
               </button>

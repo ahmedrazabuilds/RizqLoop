@@ -201,3 +201,125 @@ export function getMonthlyOvercomeData(
   });
 }
 
+export interface MonthlyImpactRow {
+  month: string;
+  collectedKg: number;
+  overcomePercent: number;
+  animalFeedKg: number;
+  biogasM3: number;
+  electricityKwh: number;
+  cookingGasM3: number;
+  fertilizerKg: number;
+  co2SavedKg: number;
+}
+
+/**
+ * Standard estimate: ~1.9 kg CO2e prevented per kg of food waste diverted
+ * from open landfills (avoided methane emissions).
+ */
+export const CO2_SAVED_PER_KG = 1.9;
+
+export function getMonthlyImpactBreakdown(
+  entries: WasteEntry[],
+  bijliSharePercent: number
+): MonthlyImpactRow[] {
+  const clampedShare = Math.min(100, Math.max(0, bijliSharePercent));
+  const cat1Totals = [0, 0, 0, 0, 0, 0];
+  const cat2Totals = [0, 0, 0, 0, 0, 0];
+
+  for (const entry of entries) {
+    const parsed = new Date(entry.dateTime);
+    const monthIndex = Number.isNaN(parsed.getTime()) ? 5 : parsed.getMonth();
+    const idx = monthIndex >= 0 && monthIndex <= 5 ? monthIndex : 5;
+    if (entry.category === "category1") {
+      cat1Totals[idx] += entry.kg;
+    } else {
+      cat2Totals[idx] += entry.kg;
+    }
+  }
+
+  return MONTH_NAMES.map((month, idx) => {
+    const animalFeedKg = Math.round(cat1Totals[idx]);
+    const cat2Kg = cat2Totals[idx];
+    const collectedKg = Math.round(animalFeedKg + cat2Kg);
+    const overcomePercent = Math.min(
+      100,
+      Math.round((collectedKg / MONTHLY_PILOT_TARGET_KG) * 100)
+    );
+    const biogasM3 = (cat2Kg / 1000) * 100;
+    const electricityKwh = biogasM3 * (clampedShare / 100) * 1.8;
+    const cookingGasM3 = biogasM3 * ((100 - clampedShare) / 100);
+    const fertilizerKg = cat2Kg * 0.18;
+    const co2SavedKg = Math.round(collectedKg * CO2_SAVED_PER_KG);
+
+    return {
+      month,
+      collectedKg,
+      overcomePercent,
+      animalFeedKg,
+      biogasM3,
+      electricityKwh,
+      cookingGasM3,
+      fertilizerKg,
+      co2SavedKg,
+    };
+  });
+}
+
+export interface SourceLeaderboardRow {
+  sourceName: string;
+  sourceType: WasteEntry["sourceType"];
+  area: string;
+  totalKg: number;
+  entryCount: number;
+  animalFeedKg: number;
+  biogasKg: number;
+  confirmedCount: number;
+  points: number;
+  entries: WasteEntry[];
+}
+
+export function getSourceLeaderboard(
+  entries: WasteEntry[]
+): SourceLeaderboardRow[] {
+  const map = new Map<string, SourceLeaderboardRow>();
+
+  for (const entry of entries) {
+    const key = entry.sourceName.trim().toLowerCase();
+    const existing = map.get(key);
+    const isFeed = entry.category === "category1";
+
+    if (!existing) {
+      map.set(key, {
+        sourceName: entry.sourceName,
+        sourceType: entry.sourceType,
+        area: entry.area,
+        totalKg: entry.kg,
+        entryCount: 1,
+        animalFeedKg: isFeed ? entry.kg : 0,
+        biogasKg: isFeed ? 0 : entry.kg,
+        confirmedCount: entry.weightConfirmed ? 1 : 0,
+        points: Math.round(entry.kg + (entry.weightConfirmed ? 50 : 0)),
+        entries: [entry],
+      });
+    } else {
+      existing.totalKg += entry.kg;
+      existing.entryCount += 1;
+      if (isFeed) {
+        existing.animalFeedKg += entry.kg;
+      } else {
+        existing.biogasKg += entry.kg;
+      }
+      if (entry.weightConfirmed) {
+        existing.confirmedCount += 1;
+      }
+      existing.points = Math.round(
+        existing.totalKg + existing.confirmedCount * 50
+      );
+      existing.entries.push(entry);
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => b.totalKg - a.totalKg);
+}
+

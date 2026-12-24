@@ -16,9 +16,11 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  Area,
-  AreaChart,
+  Bar,
   CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -82,21 +84,19 @@ export default function DashboardPage() {
   return (
     <PageTransition routeKey="dashboard">
       <div className="space-y-8">
-        {/* Hero Section with Animated Circular Progress Ring */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#16a34a] p-6 text-white shadow-lg sm:p-8">
+        {/* Hero Section with Seamless Green Logo & Animated Circular Progress Ring */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#15a249] p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-md">
-                  <Image
-                    src="/logo.png"
-                    alt="RizqLoop — Turn Waste into Wealth"
-                    width={1536}
-                    height={1024}
-                    priority
-                    className="h-14 w-auto object-contain sm:h-16"
-                  />
-                </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <Image
+                  src="/logo-green.png"
+                  alt="RizqLoop — Turn Waste into Wealth"
+                  width={1536}
+                  height={1024}
+                  priority
+                  className="h-20 w-auto rounded-2xl object-contain sm:h-24"
+                />
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-50 ring-1 ring-white/20">
                   <Sparkles className="h-3.5 w-3.5" />
                   RizqLoop Karachi • Dignity &amp; Clean Energy
@@ -364,39 +364,30 @@ export default function DashboardPage() {
 
           {/* Animated Monthly Waste Overcome Graph */}
           <section className="rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm lg:col-span-3">
-            <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-bold text-slate-900">
                   Monthly Waste Overcome Trend (Jan – Jun)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Percentage of monthly Karachi pilot waste target diverted from
-                  landfills
+                  Monthly waste collected (kg) and percentage of pilot target
+                  diverted from Karachi landfills
                 </p>
               </div>
-              <span className="inline-flex w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#15803d]">
-                Target: 2,000 kg / month
-              </span>
+              <Link
+                href="/impact"
+                className="inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-[#15803d] transition hover:bg-emerald-100"
+              >
+                Full Impact Report <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
+                <ComposedChart
                   data={monthlyData}
-                  margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                  margin={{ top: 10, right: 8, left: -12, bottom: 0 }}
                 >
-                  <defs>
-                    <linearGradient
-                      id="wasteOvercomeGrad"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="5%" stopColor="#16a34a" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#16a34a" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis
                     dataKey="month"
@@ -405,9 +396,17 @@ export default function DashboardPage() {
                     tickLine={false}
                   />
                   <YAxis
+                    yAxisId="left"
                     unit="%"
                     domain={[0, 100]}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    tick={{ fill: "#64748b", fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    tick={{ fill: "#64748b", fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -418,17 +417,26 @@ export default function DashboardPage() {
                       fontSize: "12px",
                     }}
                   />
-                  <Area
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Bar
+                    yAxisId="right"
+                    dataKey="collectedKg"
+                    name="Collected (kg)"
+                    fill="#86efac"
+                    radius={[8, 8, 0, 0]}
+                    animationDuration={800}
+                  />
+                  <Line
+                    yAxisId="left"
                     type="monotone"
                     dataKey="overcomePercent"
-                    name="Waste Overcome (%)"
+                    name="Overcome (%)"
                     stroke="#15803d"
                     strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#wasteOvercomeGrad)"
-                    animationDuration={900}
+                    dot={{ r: 4, fill: "#15803d" }}
+                    animationDuration={950}
                   />
-                </AreaChart>
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           </section>
