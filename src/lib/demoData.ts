@@ -14,9 +14,9 @@ export const KARACHI_AREAS = [
 export const SOURCE_TYPE_LABELS: Record<WasteEntry["sourceType"], string> = {
   hotel: "Hotel",
   restaurant: "Restaurant",
-  "shadi hall": "Shadi Hall",
+  "shadi hall": "Wedding Hall",
   market: "Market",
-  ghar: "Ghar",
+  ghar: "Household",
   hostel: "Hostel",
 };
 

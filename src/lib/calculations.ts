@@ -97,12 +97,12 @@ export function calculateOutputTracking(
     bijliRows: allocateByShares(metrics.bijliKwh, "kWh", [
       {
         destination: "Korangi Microgrid & Clinic",
-        areaOrType: "Korangi (High Load-shedding)",
+        areaOrType: "Korangi (High Load-Shedding)",
         sharePercent: 40,
       },
       {
-        destination: "Lyari Welfare Center & Lights",
-        areaOrType: "Lyari (High Load-shedding)",
+        destination: "Lyari Welfare Center & Streetlights",
+        areaOrType: "Lyari (High Load-Shedding)",
         sharePercent: 30,
       },
       {
@@ -135,7 +135,7 @@ export function calculateOutputTracking(
     ]),
     fertilizerRows: allocateByShares(metrics.fertilizerKg, "kg", [
       {
-        destination: "Malir Organic Sabzi Farm",
+        destination: "Malir Organic Vegetable Farm",
         areaOrType: "Farm (Malir)",
         sharePercent: 45,
       },
@@ -168,5 +168,36 @@ export function calculateOutputTracking(
       },
     ]),
   };
+}
+
+export interface MonthlyOvercomePoint {
+  month: string;
+  collectedKg: number;
+  overcomePercent: number;
+}
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+const MONTHLY_PILOT_TARGET_KG = 2000;
+
+export function getMonthlyOvercomeData(
+  entries: WasteEntry[]
+): MonthlyOvercomePoint[] {
+  const totals = [0, 0, 0, 0, 0, 0];
+
+  for (const entry of entries) {
+    const parsed = new Date(entry.dateTime);
+    const monthIndex = Number.isNaN(parsed.getTime()) ? 5 : parsed.getMonth();
+    const clampedIndex = monthIndex >= 0 && monthIndex <= 5 ? monthIndex : 5;
+    totals[clampedIndex] += entry.kg;
+  }
+
+  return MONTH_NAMES.map((month, idx) => {
+    const collectedKg = Math.round(totals[idx]);
+    const overcomePercent = Math.min(
+      100,
+      Math.round((collectedKg / MONTHLY_PILOT_TARGET_KG) * 100)
+    );
+    return { month, collectedKg, overcomePercent };
+  });
 }
 
