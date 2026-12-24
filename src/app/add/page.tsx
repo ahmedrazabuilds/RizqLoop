@@ -478,6 +478,68 @@ export default function GiveWastePage() {
             )}
           </aside>
         </div>
+
+        {/* Recent Entries Preview */}
+        <section className="rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Recent Waste Entries
+              </h2>
+              <p className="text-xs text-slate-500">
+                Latest 5 contributions logged in the system
+              </p>
+            </div>
+            <Link
+              href="/sources"
+              className="text-xs font-semibold text-[#15803d] hover:underline"
+            >
+              View All Sources →
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-emerald-100 text-xs uppercase tracking-wider text-slate-500">
+                  <th className="py-2.5 pr-4">Source</th>
+                  <th className="py-2.5 pr-4">Type</th>
+                  <th className="py-2.5 pr-4">Area</th>
+                  <th className="py-2.5 pr-4">Weight</th>
+                  <th className="py-2.5">Stream</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {entries.slice(0, 5).map((entry) => (
+                  <tr key={entry.id} className="hover:bg-emerald-50/40">
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900">
+                      {entry.sourceName}
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-600">
+                      {SOURCE_TYPE_LABELS[entry.sourceType]}
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-600">{entry.area}</td>
+                    <td className="py-2.5 pr-4 font-bold text-[#15803d]">
+                      {entry.kg} kg
+                    </td>
+                    <td className="py-2.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          entry.category === "category1"
+                            ? "bg-emerald-100 text-[#14532d]"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
+                        {entry.category === "category1"
+                          ? "Animal Feed"
+                          : "Biogas & Fertilizer"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </PageTransition>
   );
