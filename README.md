@@ -63,3 +63,6 @@ Open `http://localhost:3000` in your browser.
   - `1 m³` biogas = `1.8 kWh` electricity
   - Dry organic fertilizer = `18%` of Biogas & Fertilizer input weight
   - Avoided landfill emissions = `~1.9 kg CO₂e` per kg of food waste diverted
+
+
+
