@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -85,10 +86,22 @@ export default function DashboardPage() {
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14532d] via-[#15803d] to-[#16a34a] p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-50 ring-1 ring-white/20">
-                <Sparkles className="h-3.5 w-3.5" />
-                RizqLoop Karachi • Dignity &amp; Clean Energy
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-md">
+                  <Image
+                    src="/logo.png"
+                    alt="RizqLoop — Turn Waste into Wealth"
+                    width={1536}
+                    height={1024}
+                    priority
+                    className="h-14 w-auto object-contain sm:h-16"
+                  />
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-50 ring-1 ring-white/20">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  RizqLoop Karachi • Dignity &amp; Clean Energy
+                </span>
+              </div>
               <h1 className="text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
                 Leftover food will never go onto a poor person&apos;s plate — it
                 enters our system and returns with dignity as electricity,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,7 +14,6 @@ import {
   Lightbulb,
   Menu,
   PlusCircle,
-  Recycle,
   Wheat,
   X,
   Zap,
@@ -37,23 +37,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-[#14532d] via-[#15803d] to-[#166534] text-white">
       {/* Brand Header */}
-      <div className="flex items-center justify-between border-b border-white/15 px-5 py-5">
+      <div className="border-b border-white/15 px-4 py-4">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 group"
+          className="block rounded-2xl bg-white p-2.5 shadow-md transition-transform hover:scale-[1.02]"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 text-white shadow-inner ring-1 ring-white/25 transition-transform group-hover:scale-105">
-            <Recycle className="h-5 w-5" />
-          </span>
-          <div>
-            <span className="block text-xl font-bold tracking-tight text-white">
-              RizqLoop
-            </span>
-            <span className="block text-[11px] font-medium text-emerald-100/80">
-              Karachi Waste-to-Energy
-            </span>
-          </div>
+          <Image
+            src="/logo.png"
+            alt="RizqLoop — Turn Waste into Wealth"
+            width={1536}
+            height={1024}
+            priority
+            className="mx-auto h-auto w-36 object-contain"
+          />
         </Link>
       </div>
 
@@ -109,12 +106,19 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-gradient-to-r from-[#14532d] to-[#16a34a] px-4 py-3 text-white shadow-md lg:hidden">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <Recycle className="h-4.5 w-4.5" />
-          </span>
-          <span className="text-lg font-bold tracking-tight">RizqLoop</span>
+      <div className="sticky top-0 z-30 flex items-center justify-between bg-gradient-to-r from-[#14532d] to-[#16a34a] px-4 py-2.5 text-white shadow-md lg:hidden">
+        <Link
+          href="/"
+          className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-xs"
+        >
+          <Image
+            src="/logo.png"
+            alt="RizqLoop"
+            width={1536}
+            height={1024}
+            priority
+            className="h-8 w-auto object-contain"
+          />
         </Link>
 
         <button
