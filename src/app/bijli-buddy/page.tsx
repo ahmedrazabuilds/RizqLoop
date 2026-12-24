@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   AlertCircle,
   BellRing,
-  Calculator,
   Clock,
+  Home,
   Lightbulb,
   Sparkles,
   TrendingDown,
@@ -105,28 +105,127 @@ const AREA_SCHEDULES: Record<string, AreaSchedule> = {
   },
 };
 
-interface ApplianceInput {
-  key: string;
+interface HouseUsage {
+  id: string;
   label: string;
-  watts: number;
-  count: number;
-  hoursPerDay: number;
+  area: string;
+  currentMonthKwh: number;
+  monthlyHistory: Array<{ month: string; kwh: number }>;
 }
 
-const DEFAULT_APPLIANCES: ApplianceInput[] = [
-  { key: "ac", label: "Air Conditioner (1.5 Ton)", watts: 1500, count: 1, hoursPerDay: 6 },
-  { key: "fridge", label: "Refrigerator", watts: 200, count: 1, hoursPerDay: 18 },
-  { key: "fan", label: "Ceiling Fans", watts: 75, count: 4, hoursPerDay: 14 },
-  { key: "lights", label: "LED Lights", watts: 12, count: 8, hoursPerDay: 8 },
-  { key: "washer", label: "Washing Machine", watts: 500, count: 1, hoursPerDay: 1 },
+const HOUSE_USAGE_DATA: HouseUsage[] = [
+  {
+    id: "house-1",
+    label: "House 1",
+    area: "Korangi",
+    currentMonthKwh: 195,
+    monthlyHistory: [
+      { month: "Jan", kwh: 165 },
+      { month: "Feb", kwh: 158 },
+      { month: "Mar", kwh: 172 },
+      { month: "Apr", kwh: 184 },
+      { month: "May", kwh: 205 },
+      { month: "Jun", kwh: 195 },
+    ],
+  },
+  {
+    id: "house-2",
+    label: "House 2",
+    area: "Lyari",
+    currentMonthKwh: 162,
+    monthlyHistory: [
+      { month: "Jan", kwh: 140 },
+      { month: "Feb", kwh: 138 },
+      { month: "Mar", kwh: 149 },
+      { month: "Apr", kwh: 155 },
+      { month: "May", kwh: 170 },
+      { month: "Jun", kwh: 162 },
+    ],
+  },
+  {
+    id: "house-3",
+    label: "House 3",
+    area: "Saddar",
+    currentMonthKwh: 248,
+    monthlyHistory: [
+      { month: "Jan", kwh: 210 },
+      { month: "Feb", kwh: 205 },
+      { month: "Mar", kwh: 222 },
+      { month: "Apr", kwh: 235 },
+      { month: "May", kwh: 260 },
+      { month: "Jun", kwh: 248 },
+    ],
+  },
+  {
+    id: "house-4",
+    label: "House 4",
+    area: "Gulshan-e-Iqbal",
+    currentMonthKwh: 310,
+    monthlyHistory: [
+      { month: "Jan", kwh: 245 },
+      { month: "Feb", kwh: 252 },
+      { month: "Mar", kwh: 274 },
+      { month: "Apr", kwh: 292 },
+      { month: "May", kwh: 325 },
+      { month: "Jun", kwh: 310 },
+    ],
+  },
+  {
+    id: "house-5",
+    label: "House 5",
+    area: "F.B. Area",
+    currentMonthKwh: 224,
+    monthlyHistory: [
+      { month: "Jan", kwh: 190 },
+      { month: "Feb", kwh: 185 },
+      { month: "Mar", kwh: 198 },
+      { month: "Apr", kwh: 212 },
+      { month: "May", kwh: 236 },
+      { month: "Jun", kwh: 224 },
+    ],
+  },
+  {
+    id: "house-6",
+    label: "House 6",
+    area: "North Nazimabad",
+    currentMonthKwh: 276,
+    monthlyHistory: [
+      { month: "Jan", kwh: 230 },
+      { month: "Feb", kwh: 226 },
+      { month: "Mar", kwh: 244 },
+      { month: "Apr", kwh: 260 },
+      { month: "May", kwh: 288 },
+      { month: "Jun", kwh: 276 },
+    ],
+  },
 ];
 
-function estimateMonthlyBillPkr(unitsKwh: number): number {
-  if (unitsKwh <= 100) return unitsKwh * 22;
-  if (unitsKwh <= 200) return 100 * 22 + (unitsKwh - 100) * 32;
-  if (unitsKwh <= 300) return 100 * 22 + 100 * 32 + (unitsKwh - 200) * 40;
-  return 100 * 22 + 100 * 32 + 100 * 40 + (unitsKwh - 300) * 52;
-}
+const SAVING_TIPS = [
+  {
+    title: "Set AC to 26°C instead of 20°C & clean filters",
+    detail:
+      "Reduces compressor runtime by ~25% without losing comfort in Karachi heat.",
+    savingsPkr: 3100,
+  },
+  {
+    title: "Switch standard ceiling fans to 30W Inverter BLDC fans",
+    detail:
+      "Cuts fan electricity use by 60% (75W → 30W) across 14+ daily running hours.",
+    savingsPkr: 2450,
+  },
+  {
+    title: "Avoid heavy appliances during 6:00 PM – 10:00 PM peak hours",
+    detail:
+      "Run washing machines and water pumps in daylight to avoid peak-hour surcharges.",
+    savingsPkr: 1850,
+  },
+  {
+    title: "Unplug idle chargers, TV boxes & microwave standby loads",
+    detail:
+      "Eliminates phantom standby draw that quietly adds 15–25 kWh every month.",
+    savingsPkr: 950,
+  },
+];
 
 export default function BijliBuddyPage() {
   const entries = useWasteEntries();
@@ -134,74 +233,12 @@ export default function BijliBuddyPage() {
   const metrics = calculateDashboardMetrics(entries, bijliShare);
 
   const [selectedArea, setSelectedArea] = useState<string>("Korangi");
-  const [appliances, setAppliances] =
-    useState<ApplianceInput[]>(DEFAULT_APPLIANCES);
+  const [selectedHouseId, setSelectedHouseId] = useState<string>("house-1");
 
   const schedule = AREA_SCHEDULES[selectedArea] ?? AREA_SCHEDULES.Korangi;
-
-  const updateAppliance = (
-    key: string,
-    field: "count" | "hoursPerDay",
-    value: number
-  ) => {
-    const safeVal = Math.max(0, value);
-    setAppliances((prev) =>
-      prev.map((item) =>
-        item.key === key ? { ...item, [field]: safeVal } : item
-      )
-    );
-  };
-
-  const breakdown = useMemo(() => {
-    return appliances.map((item) => {
-      const monthlyKwh =
-        (item.watts * item.count * item.hoursPerDay * 30) / 1000;
-      return {
-        ...item,
-        monthlyKwh: Number(monthlyKwh.toFixed(1)),
-      };
-    });
-  }, [appliances]);
-
-  const totalMonthlyKwh = useMemo(
-    () => breakdown.reduce((sum, item) => sum + item.monthlyKwh, 0),
-    [breakdown]
-  );
-
-  const estimatedBillPkr = useMemo(
-    () => Math.round(estimateMonthlyBillPkr(totalMonthlyKwh)),
-    [totalMonthlyKwh]
-  );
-
-  const acUnits = breakdown.find((a) => a.key === "ac")?.monthlyKwh ?? 0;
-  const fanUnits = breakdown.find((a) => a.key === "fan")?.monthlyKwh ?? 0;
-
-  const savingTips = [
-    {
-      title: "Set AC to 26°C instead of 20°C & clean filters",
-      detail:
-        "Reduces compressor runtime by ~25% without losing comfort in Karachi heat.",
-      savingsPkr: Math.round(acUnits * 0.25 * 45),
-    },
-    {
-      title: "Switch standard ceiling fans to 30W Inverter BLDC fans",
-      detail:
-        "Cuts fan electricity use by 60% (75W → 30W) across 14+ daily running hours.",
-      savingsPkr: Math.round(fanUnits * 0.6 * 42),
-    },
-    {
-      title: "Avoid heavy appliances during 6:00 PM – 10:00 PM peak hours",
-      detail:
-        "Run washing machines and water pumps in daylight to avoid peak-hour surcharges.",
-      savingsPkr: 1850,
-    },
-    {
-      title: "Unplug idle chargers, TV boxes & microwave standby loads",
-      detail:
-        "Eliminates phantom standby draw that quietly adds 15–25 kWh every month.",
-      savingsPkr: 950,
-    },
-  ].sort((a, b) => b.savingsPkr - a.savingsPkr);
+  const selectedHouse =
+    HOUSE_USAGE_DATA.find((h) => h.id === selectedHouseId) ??
+    HOUSE_USAGE_DATA[0];
 
   return (
     <PageTransition routeKey="bijli-buddy">
@@ -212,8 +249,8 @@ export default function BijliBuddyPage() {
             Bijli Buddy — Power at Home
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Karachi load-shedding schedules, monthly electricity bill estimator,
-            and high-impact energy-saving actions.
+            Karachi load-shedding schedules, house-wise electricity usage
+            tracking, and high-impact energy-saving actions.
           </p>
         </div>
 
@@ -317,106 +354,92 @@ export default function BijliBuddyPage() {
           </section>
         </div>
 
-        {/* Monthly Bill Estimator */}
+        {/* House-Wise Usage & Jan–Jun Chart */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <section className="rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm lg:col-span-3">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Calculator className="h-4.5 w-4.5 text-[#15803d]" />
-              Home Appliances Monthly Bill Estimator
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Adjust appliance counts and daily usage hours to estimate your
-              monthly kWh and PKR bill.
-            </p>
+          {/* House List Cards */}
+          <section className="rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm lg:col-span-2">
+            <div className="mb-4">
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <Home className="h-4.5 w-4.5 text-[#15803d]" />
+                House-Wise Electricity Usage
+              </h2>
+              <p className="text-xs text-slate-500">
+                Select any house to view its 6-month (Jan–Jun) kWh trend
+              </p>
+            </div>
 
-            <div className="mt-4 space-y-3">
-              {appliances.map((item) => (
-                <div
-                  key={item.key}
-                  className="grid grid-cols-1 items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/30 p-3.5 sm:grid-cols-4"
-                >
-                  <div className="sm:col-span-2">
-                    <p className="text-sm font-semibold text-slate-900">
-                      {item.label}
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      ~{item.watts}W per unit
-                    </p>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500">
-                      Qty
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      value={item.count}
-                      onChange={(e) =>
-                        updateAppliance(
-                          item.key,
-                          "count",
-                          Number(e.target.value)
-                        )
-                      }
-                      className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-[#16a34a]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-slate-500">
-                      Hours / Day
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={24}
-                      value={item.hoursPerDay}
-                      onChange={(e) =>
-                        updateAppliance(
-                          item.key,
-                          "hoursPerDay",
-                          Number(e.target.value)
-                        )
-                      }
-                      className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-[#16a34a]"
-                    />
-                  </div>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+              {HOUSE_USAGE_DATA.map((house) => {
+                const isSelected = house.id === selectedHouse.id;
+                return (
+                  <button
+                    key={house.id}
+                    type="button"
+                    onClick={() => setSelectedHouseId(house.id)}
+                    className={`flex items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+                      isSelected
+                        ? "border-[#16a34a] bg-emerald-50 ring-2 ring-emerald-200"
+                        : "border-emerald-100 bg-white hover:bg-emerald-50/50"
+                    }`}
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        {house.label}
+                      </p>
+                      <p className="text-xs text-slate-500">{house.area}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-lg font-extrabold text-[#15803d]">
+                        {house.currentMonthKwh} kWh
+                      </p>
+                      <p className="text-[11px] text-slate-400">This month</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
-          {/* Bill Summary & Appliance Chart */}
-          <section className="space-y-4 rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm lg:col-span-2">
-            <div className="rounded-2xl border border-[#bbf7d0] bg-emerald-50/70 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Estimated Monthly Bill
-              </p>
-              <p className="mt-1 text-3xl font-extrabold text-[#15803d]">
-                PKR <AnimatedNumber value={estimatedBillPkr} />
-              </p>
-              <p className="mt-1 text-xs font-medium text-slate-600">
-                Estimated usage:{" "}
-                <strong className="text-[#14532d]">
-                  {totalMonthlyKwh.toFixed(1)} kWh / month
-                </strong>
-              </p>
+          {/* Selected House Monthly Chart (Jan–Jun) */}
+          <section className="rounded-3xl border border-[#bbf7d0] bg-white p-6 shadow-sm lg:col-span-3">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  {selectedHouse.label} ({selectedHouse.area}) — Monthly Usage
+                  (Jan – Jun)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Electricity consumption in kWh across the first 6 months
+                </p>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 px-4 py-2 text-right">
+                <p className="text-[11px] font-semibold uppercase text-slate-500">
+                  Current Month
+                </p>
+                <p className="text-xl font-extrabold text-[#15803d]">
+                  <AnimatedNumber
+                    value={selectedHouse.currentMonthKwh}
+                    suffix=" kWh"
+                  />
+                </p>
+              </div>
             </div>
 
-            <div className="h-56 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
-                  data={breakdown}
-                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                  data={selectedHouse.monthlyHistory}
+                  margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis
-                    dataKey="key"
-                    tick={{ fill: "#64748b", fontSize: 11 }}
+                    dataKey="month"
+                    tick={{ fill: "#64748b", fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
+                    unit=" kWh"
                     tick={{ fill: "#64748b", fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
@@ -429,10 +452,10 @@ export default function BijliBuddyPage() {
                     }}
                   />
                   <Bar
-                    dataKey="monthlyKwh"
-                    name="Monthly kWh"
+                    dataKey="kwh"
+                    name={`${selectedHouse.label} Usage (kWh)`}
                     fill="#16a34a"
-                    radius={[6, 6, 0, 0]}
+                    radius={[8, 8, 0, 0]}
                     animationDuration={700}
                   />
                 </BarChart>
@@ -449,7 +472,7 @@ export default function BijliBuddyPage() {
           </h2>
 
           <StaggerContainer className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {savingTips.map((tip) => (
+            {SAVING_TIPS.map((tip) => (
               <MotionCard
                 key={tip.title}
                 className="rounded-2xl border border-[#bbf7d0] bg-white p-5 shadow-sm"
@@ -478,11 +501,10 @@ export default function BijliBuddyPage() {
         {/* Estimate Note */}
         <section className="rounded-2xl border border-[#bbf7d0] bg-white px-5 py-3.5 text-xs text-slate-600 shadow-xs">
           <strong className="font-semibold text-[#14532d]">
-            Estimate Note:
+            Demo &amp; Estimate Note:
           </strong>{" "}
-          Load-shedding schedules and monthly PKR bill calculations are
-          illustrative Karachi pilot estimates based on average appliance
-          wattage and tiered tariff slabs.
+          Load-shedding schedules, house-wise kWh usage, and monthly PKR savings
+          are Karachi pilot estimates for demonstration.
         </section>
       </div>
     </PageTransition>
