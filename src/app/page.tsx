@@ -2,10 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { calculateDashboardMetrics } from "@/lib/calculations";
+import OutputTrackingSection from "@/components/OutputTrackingSection";
+import {
+  calculateDashboardMetrics,
+  calculateOutputTracking,
+} from "@/lib/calculations";
 import { SOURCE_TYPE_LABELS } from "@/lib/demoData";
 import {
   resetDemoData,
+  saveBijliShare,
   useBijliShare,
   useWasteEntries,
 } from "@/lib/storage";
@@ -14,13 +19,37 @@ export default function DashboardPage() {
   const entries = useWasteEntries();
   const bijliShare = useBijliShare();
   const [resetNotice, setResetNotice] = useState<string>("");
+  const [splitReason, setSplitReason] = useState<string>("");
 
   const metrics = calculateDashboardMetrics(entries, bijliShare);
+  const tracking = calculateOutputTracking(metrics);
 
   const handleResetDemo = () => {
     resetDemoData();
+    setSplitReason("");
     setResetNotice("Demo data wapas reset ho gaya hai.");
     setTimeout(() => setResetNotice(""), 3000);
+  };
+
+  const handleSliderChange = (value: number) => {
+    saveBijliShare(value);
+    setSplitReason(
+      `Manual Control: Aap ne khud ${value}% Bijli aur ${100 - value}% Chulhay ki Gas set kiya hai.`
+    );
+  };
+
+  const handleAutoPriority = () => {
+    saveBijliShare(75);
+    setSplitReason(
+      "Kami ke hisaab se Auto: Korangi aur Lyari mein rozana 10–12 ghante load-shedding (bijli ki kami) zyada honay ki wajah se Bijli ka hissa 50% se barha kar 75% kar diya gaya hai (Gas 25%)."
+    );
+  };
+
+  const handleDefaultSplit = () => {
+    saveBijliShare(50);
+    setSplitReason(
+      "Default 50/50 taqseem wapas set kar di gayi hai (50% Bijli, 50% Chulhay ki Gas)."
+    );
   };
 
   const recentEntries = entries.slice(0, 5);
@@ -129,6 +158,74 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* Step 5: Biogas Taqseem Control */}
+      <section className="rounded-2xl border border-[#bbf7d0] bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Biogas Taqseem Control (Bijli vs Chulhay ki Gas)
+            </h2>
+            <p className="text-xs text-slate-600">
+              Slider se bijli aur gas ka percentage badlein — ya load-shedding
+              walay areas ke liye auto mode chalayein.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleAutoPriority}
+              className="rounded-xl bg-[#15803d] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#14532d]"
+            >
+              Kami ke hisaab se auto
+            </button>
+            <button
+              type="button"
+              onClick={handleDefaultSplit}
+              className="rounded-xl border border-[#bbf7d0] bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#15803d] transition hover:bg-emerald-100"
+            >
+              50/50 Default
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-3">
+          <div className="flex items-center justify-between text-sm font-semibold">
+            <span className="text-[#15803d]">
+              Bijli (Generator): {metrics.bijliSharePercent}% →{" "}
+              {metrics.bijliKwh.toFixed(1)} kWh
+            </span>
+            <span className="text-yellow-600">
+              Chulhay ki Gas: {metrics.gasSharePercent}% →{" "}
+              {metrics.gasM3.toFixed(1)} m³
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            aria-label="Bijli aur Gas taqseem slider"
+            value={metrics.bijliSharePercent}
+            onChange={(e) => handleSliderChange(Number(e.target.value))}
+            className="h-2.5 w-full cursor-pointer appearance-none rounded-lg bg-yellow-200 accent-[#16a34a]"
+          />
+
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-yellow-300">
+            <div
+              className="h-full bg-[#16a34a] transition-all"
+              style={{ width: `${metrics.bijliSharePercent}%` }}
+            />
+          </div>
+
+          {splitReason && (
+            <div className="rounded-xl border border-[#bbf7d0] bg-emerald-50/80 px-3.5 py-2.5 text-xs font-medium text-[#14532d]">
+              {splitReason}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Energy & Resource Outputs */}
       <section className="space-y-3">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -185,7 +282,7 @@ export default function DashboardPage() {
             <p className="mt-1 text-2xl font-bold text-yellow-600">
               {metrics.gasM3.toFixed(1)} m³{" "}
               <span className="text-sm font-semibold text-[#15803d]">
-                + {metrics.fertilizerKg.toFixed(0)} kg khaad
+                + {metrics.fertilizerKg.toFixed(1)} kg khaad
               </span>
             </p>
             <p className="mt-1 text-xs text-slate-500">
@@ -194,6 +291,9 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Step 6: Output Tracking Tables */}
+      <OutputTrackingSection tracking={tracking} metrics={metrics} />
 
       {/* Estimate Disclaimer */}
       <section className="rounded-xl border border-[#bbf7d0] bg-white px-4 py-3 text-xs text-slate-700">

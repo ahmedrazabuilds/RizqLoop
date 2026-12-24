@@ -60,3 +60,113 @@ export function calculateDashboardMetrics(
     totalEntries: entries.length,
   };
 }
+
+export interface OutputAllocationRow {
+  destination: string;
+  areaOrType: string;
+  sharePercent: number;
+  amount: number;
+  unit: string;
+}
+
+export interface OutputTrackingData {
+  bijliRows: OutputAllocationRow[];
+  gasRows: OutputAllocationRow[];
+  fertilizerRows: OutputAllocationRow[];
+  animalFeedRows: OutputAllocationRow[];
+}
+
+function allocateByShares(
+  total: number,
+  unit: string,
+  targets: Array<{ destination: string; areaOrType: string; sharePercent: number }>
+): OutputAllocationRow[] {
+  return targets.map((t) => ({
+    destination: t.destination,
+    areaOrType: t.areaOrType,
+    sharePercent: t.sharePercent,
+    amount: (total * t.sharePercent) / 100,
+    unit,
+  }));
+}
+
+export function calculateOutputTracking(
+  metrics: DashboardMetrics
+): OutputTrackingData {
+  return {
+    bijliRows: allocateByShares(metrics.bijliKwh, "kWh", [
+      {
+        destination: "Korangi Microgrid & Clinic",
+        areaOrType: "Korangi (High Load-shedding)",
+        sharePercent: 40,
+      },
+      {
+        destination: "Lyari Welfare Center & Lights",
+        areaOrType: "Lyari (High Load-shedding)",
+        sharePercent: 30,
+      },
+      {
+        destination: "Saddar Pilot Block",
+        areaOrType: "Saddar",
+        sharePercent: 18,
+      },
+      {
+        destination: "Gulshan-e-Iqbal Community Hub",
+        areaOrType: "Gulshan-e-Iqbal",
+        sharePercent: 12,
+      },
+    ]),
+    gasRows: allocateByShares(metrics.gasM3, "m³", [
+      {
+        destination: "Lyari Community Kitchen & Homes",
+        areaOrType: "Lyari",
+        sharePercent: 45,
+      },
+      {
+        destination: "Korangi Workers Colony",
+        areaOrType: "Korangi",
+        sharePercent: 35,
+      },
+      {
+        destination: "Saddar & F.B. Area Pilot Homes",
+        areaOrType: "Saddar / F.B. Area",
+        sharePercent: 20,
+      },
+    ]),
+    fertilizerRows: allocateByShares(metrics.fertilizerKg, "kg", [
+      {
+        destination: "Malir Organic Sabzi Farm",
+        areaOrType: "Farm (Malir)",
+        sharePercent: 45,
+      },
+      {
+        destination: "Clifton & DHA Green Belt Nursery",
+        areaOrType: "Nursery (Clifton/DHA)",
+        sharePercent: 30,
+      },
+      {
+        destination: "Karachi University Botanical Nursery",
+        areaOrType: "Nursery (Gulshan)",
+        sharePercent: 25,
+      },
+    ]),
+    animalFeedRows: allocateByShares(metrics.animalFeedKg, "kg", [
+      {
+        destination: "Landhi Cattle Colony (Bhains Colony)",
+        areaOrType: "Cattle Farm (Landhi)",
+        sharePercent: 55,
+      },
+      {
+        destination: "Gadap Town Poultry & Dairy Farm",
+        areaOrType: "Poultry & Dairy (Gadap)",
+        sharePercent: 30,
+      },
+      {
+        destination: "Bin Qasim Livestock Farm",
+        areaOrType: "Livestock Farm (Bin Qasim)",
+        sharePercent: 15,
+      },
+    ]),
+  };
+}
+
