@@ -3,9 +3,9 @@ import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 
 export const metadata: Metadata = {
-  title: "RizqLoop — Karachi Food Waste to Energy & Dignity",
+  title: "RizqLoop — Turn Waste into Wealth",
   description:
-    "Circular waste-to-energy platform for Karachi: Animal Feed, Biogas Electricity, Cooking Gas, and Organic Fertilizer.",
+    "Karachi circular food-waste-to-energy platform: Animal Feed, Biogas Electricity, Cooking Gas, and Organic Fertilizer.",
 };
 
 export default function RootLayout({
